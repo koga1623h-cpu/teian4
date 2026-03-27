@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B1F3A">
+<title>MedVisit Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0B1F3A;--blue:#1A4D8F;--sky:#3B82C4;--ice:#E8F4FD;--mint:#00C9A7;--gold:#F5A623;--gray:#6B7A8D;--border:#D1E3F5;--light:#F0F5FA;--red:#E74C3C}
+html,body{height:100%;overflow:hidden;font-family:'Noto Sans JP','Hiragino Kaku Gothic Pro',sans-serif;background:var(--light);color:var(--navy)}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--light)}
+.header{background:linear-gradient(135deg,var(--navy),var(--blue));padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 16px rgba(0,0,0,.22);z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--mint);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo-name{color:#fff;font-size:16px;font-weight:700}
+.logo-sub{color:rgba(255,255,255,.55);font-size:9px;letter-spacing:1px}
+.hdate{color:rgba(255,255,255,.72);font-size:11px;text-align:right;line-height:1.6}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+.bnav{display:flex;background:#fff;border-top:1px solid var(--border);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0;box-shadow:0 -4px 16px rgba(11,31,58,.07)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 4px;cursor:pointer;border:none;background:none;font-family:inherit}
+.ni-icon{font-size:20px;margin-bottom:2px;transition:transform .15s}
+.ni-lbl{font-size:9px;font-weight:600;color:var(--gray)}
+.ni.on .ni-lbl{color:var(--blue);font-weight:700}
+.ni.on .ni-icon{transform:scale(1.18)}
+.ni-line{width:22px;height:3px;background:var(--blue);border-radius:2px;margin-top:4px;opacity:0;transition:opacity .2s}
+.ni.on .ni-line{opacity:1}
+.page{display:none}
+.page.on{display:block;animation:fu .22s ease}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 2px 14px rgba(11,31,58,.08)}
+.ct{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ctb{width:4px;height:15px;background:var(--mint);border-radius:2px;flex-shrink:0}
+.fl{margin-bottom:13px}
+.flbl{font-size:10px;font-weight:700;color:var(--gray);margin-bottom:5px;letter-spacing:.8px;text-transform:uppercase;display:block}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:11px;font-family:inherit;font-size:15px;color:var(--navy);background:var(--ice);outline:none;-webkit-appearance:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(59,130,196,.12);background:#fff}
+textarea{resize:none;min-height:80px;line-height:1.65}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+.tag{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--gray);transition:all .15s;font-family:inherit}
+.tag.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn{width:100%;padding:14px;border:none;border-radius:13px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;-webkit-appearance:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;box-shadow:0 4px 14px rgba(26,77,143,.28)}
+.btn-mint{background:linear-gradient(135deg,var(--mint),#00A88E);color:#fff;box-shadow:0 4px 14px rgba(0,201,167,.28)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#E8941A);color:#fff;box-shadow:0 4px 14px rgba(245,166,35,.28)}
+.btn-red{background:linear-gradient(135deg,var(--red),#C0392B);color:#fff;box-shadow:0 4px 14px rgba(231,76,60,.25)}
+.btn-outline{background:#fff;color:var(--blue);border:1.5px solid var(--border);box-shadow:none;font-size:13px;padding:11px}
+.ai-box{background:linear-gradient(135deg,#EBF4FF,#F0FFF9);border:1.5px solid var(--border);border-radius:13px;padding:16px;font-size:14px;line-height:1.85;min-height:80px;white-space:pre-wrap;margin-bottom:12px;word-break:break-all}
+.rep-box{background:#FFF8F0;border:1.5px solid #FFD9A0;border-radius:13px;padding:16px;font-size:13px;line-height:1.9;white-space:pre-wrap;margin-bottom:12px;word-break:break-all}
+/* GAME */
+.xp-bar-wrap{background:rgba(255,255,255,.18);border-radius:8px;height:7px;margin-top:8px;overflow:hidden}
+.xp-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,#A78BFA,#7C3AED);transition:width .6s}
+.level-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.35);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:#7C3AED;margin-bottom:6px}
+.streak-box{background:linear-gradient(135deg,#FF6B35,#F7931E);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.streak-num{font-size:28px;font-weight:700;line-height:1}
+.badges-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.badge-item{background:var(--ice);border-radius:12px;padding:8px 12px;text-align:center;flex:1;min-width:80px}
+.badge-icon{font-size:22px;display:block;margin-bottom:3px}
+.badge-name{font-size:10px;font-weight:700;color:var(--blue)}
+.badge-item.locked{opacity:.35;filter:grayscale(1)}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.slbl{font-size:12px;width:82px;color:var(--gray);font-weight:600;flex-shrink:0}
+.strk{flex:1;background:var(--ice);border-radius:10px;height:10px;overflow:hidden}
+.sfil{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--mint),var(--sky))}
+.snum{font-size:12px;font-weight:700;color:var(--blue);width:34px;text-align:right}
+.hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:20px;margin-bottom:12px}
+.hero-t{font-size:16px;font-weight:700;margin-bottom:5px}
+.hero-s{font-size:12px;opacity:.72;margin-bottom:12px}
+.ptrk{background:rgba(255,255,255,.2);border-radius:8px;height:8px}
+.pfil{height:100%;border-radius:8px;background:var(--mint);transition:width .4s}
+.crow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.crow:last-child{border-bottom:none}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all .2s;color:#fff}
+.chk.on{background:var(--mint);border-color:var(--mint)}
+.clbl{font-size:14px;flex:1;line-height:1.4}
+.clbl.done{color:var(--gray);text-decoration:line-through}
+.tip{border-left:4px solid var(--gold);padding:10px 14px;margin-bottom:8px;background:#FFFBF2;border-radius:0 10px 10px 0;font-size:13px;line-height:1.6}
+/* HOSPITAL LIST */
+.hi{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:13px;box-shadow:0 2px 12px rgba(11,31,58,.07);cursor:pointer}
+.hav{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hn{font-size:14px;font-weight:700}
+.hm{font-size:11px;color:var(--gray);margin-top:2px}
+.hbdg{margin-left:auto;background:var(--ice);color:var(--blue);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;flex-shrink:0}
+.slbl2{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--gray);text-transform:uppercase;margin:4px 0 10px}
+/* HOSPITAL DETAIL */
+.detail-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:20px;margin-bottom:12px;position:relative}
+.back-btn{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.18);border:none;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;cursor:pointer}
+.detail-name{font-size:18px;font-weight:700;margin-top:8px;margin-bottom:4px}
+.detail-meta{font-size:12px;opacity:.75}
+.visit-item{background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;box-shadow:0 2px 10px rgba(11,31,58,.07);border-left:4px solid var(--sky)}
+.visit-date{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.visit-purpose{display:inline-block;background:var(--ice);color:var(--blue);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600;margin-bottom:6px}
+.visit-mood{display:inline-block;background:#FFF8F0;color:var(--gold);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600;margin-left:4px;margin-bottom:6px}
+.visit-body{font-size:13px;color:var(--navy);line-height:1.6}
+.visit-label{font-size:10px;font-weight:700;color:var(--gray);letter-spacing:.5px;margin-top:8px;margin-bottom:2px}
+.proposal-item{background:#fff;border-radius:12px;padding:14px;margin-bottom:8px;box-shadow:0 2px 10px rgba(11,31,58,.07);border-left:4px solid var(--mint)}
+.proposal-date{font-size:11px;font-weight:700;color:var(--mint);margin-bottom:6px}
+.proposal-body{font-size:13px;color:var(--navy);line-height:1.6;white-space:pre-wrap}
+.tab-row{display:flex;gap:8px;margin-bottom:14px}
+.dtab{flex:1;padding:9px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:var(--gray);cursor:pointer;text-align:center}
+.dtab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty-msg{text-align:center;color:var(--gray);font-size:13px;padding:24px 0}
+/* TOAST & XP */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 22px;border-radius:30px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+.xp-popup{position:fixed;top:80px;right:16px;background:linear-gradient(135deg,#7C3AED,#A78BFA);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;z-index:998;opacity:0;transform:translateY(-10px);transition:all .3s;pointer-events:none}
+.xp-popup.show{opacity:1;transform:translateY(0)}
+.levelup-overlay{position:fixed;inset:0;background:rgba(11,31,58,.7);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.levelup-overlay.show{opacity:1;pointer-events:all}
+.levelup-box{background:#fff;border-radius:24px;padding:32px 28px;text-align:center;max-width:300px;width:90%;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
+.ldg{color:var(--sky);font-size:13px;display:flex;align-items:center;gap:8px}
+.dots span{width:7px;height:7px;border-radius:50%;background:var(--sky);display:inline-block;animation:d 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.copybtn{width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--border);background:#fff;color:var(--blue);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <div class="logo-name">MedVisit Pro</div>
+        <div class="logo-sub">病院訪問サポート</div>
+      </div>
+    </div>
+    <div class="hdate" id="hdate"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="content page on" id="pg-home">
+    <div class="hero">
+      <div class="level-badge" id="level-badge">⚡ Lv.1 見習いエンジニア</div>
+      <div class="hero-t">今日の訪問準備</div>
+      <div class="hero-s" id="prog-lbl">チェック 0 / 6 完了</div>
+      <div class="ptrk"><div class="pfil" id="prog-bar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <span style="font-size:11px;opacity:.7">XP <span id="xp-val">0</span> / <span id="xp-next">100</span></span>
+        <span style="font-size:11px;opacity:.7">訪問数 <span id="visit-count">0</span>回</span>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+    </div>
+    <div class="streak-box">
+      <div><div class="streak-num" id="streak-num">0</div><div style="font-size:10px;opacity:.8">日連続</div></div>
+      <div>
+        <div style="font-size:14px;font-weight:700">🔥 連続訪問ストリーク</div>
+        <div style="font-size:12px;opacity:.9;margin-top:2px" id="streak-lbl">今日も記録を保存しよう！</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>訪問前チェックリスト</div>
+      <div id="checklist"></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>🏅 獲得バッジ</div>
+      <div class="badges-row" id="badges-row"></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>💡 今日のヒント</div>
+      <div class="tip" id="daily-tip"></div>
+    </div>
+  </div>
+
+  <!-- VISIT (病院選択→記録) -->
+  <div class="content page" id="pg-visit">
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>訪問情報</div>
+      <div class="fl">
+        <span class="flbl">病院を選択</span>
+        <select id="v-hosp-select"></select>
+      </div>
+      <div class="fl"><span class="flbl">訪問日</span><input type="date" id="v-date"></div>
+      <div class="fl"><span class="flbl">訪問目的</span>
+        <div class="tags" id="v-purpose">
+          <button class="tag on" onclick="toggleTag(this)">定期点検</button>
+          <button class="tag" onclick="toggleTag(this)">修理対応</button>
+          <button class="tag" onclick="toggleTag(this)">提案説明</button>
+          <button class="tag" onclick="toggleTag(this)">見積提出</button>
+          <button class="tag" onclick="toggleTag(this)">クレーム対応</button>
+        </div>
+      </div>
+      <div class="fl"><span class="flbl">関係温度</span>
+        <div class="tags" id="v-mood">
+          <button class="tag on" onclick="toggleMood(this)">🤝 絶好調</button>
+          <button class="tag" onclick="toggleMood(this)">😊 良好</button>
+          <button class="tag" onclick="toggleMood(this)">😐 普通</button>
+          <button class="tag" onclick="toggleMood(this)">😟 やや冷たい</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>ヒアリングメモ</div>
+      <div class="fl"><span class="flbl">お客様の声・ニーズ</span><textarea id="v-needs" placeholder="例：夜勤スタッフが操作しにくいと言っている…"></textarea></div>
+      <div class="fl"><span class="flbl">現場で気づいたこと</span><textarea id="v-field" placeholder="例：3病棟の古いベッドが5台、部品交換が近そう…"></textarea></div>
+      <div class="fl"><span class="flbl">次回につながるヒント</span><textarea id="v-hint" placeholder="例：来月新病棟が増設予定…" style="min-height:60px"></textarea></div>
+    </div>
+    <button class="btn btn-blue" onclick="saveVisit()">💾 訪問記録を保存（+30 XP）</button>
+  </div>
+
+  <!-- PROPOSE -->
+  <div class="content page" id="pg-propose">
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>AI提案書ジェネレーター</div>
+      <div class="fl">
+        <span class="flbl">病院を選択</span>
+        <select id="p-hosp-select"></select>
+      </div>
+      <div class="fl"><span class="flbl">ベッド台数・状況</span><input type="text" id="p-beds" placeholder="例：100台、うち30台が10年以上使用"></div>
+      <div class="fl"><span class="flbl">お客様のニーズ・課題</span><textarea id="p-needs" placeholder="例：夜勤スタッフの負担軽減、操作性改善を希望"></textarea></div>
+      <div class="fl"><span class="flbl">提案したい内容</span>
+        <div class="tags" id="p-tags">
+          <button class="tag on" onclick="toggleTag(this)">定期メンテナンス契約</button>
+          <button class="tag" onclick="toggleTag(this)">部品交換</button>
+          <button class="tag" onclick="toggleTag(this)">新型ベッド導入</button>
+          <button class="tag" onclick="toggleTag(this)">点検パッケージ</button>
+          <button class="tag" onclick="toggleTag(this)">スタッフ研修</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-mint" onclick="generateProposal()">✨ AI提案文を生成して保存（+20 XP）</button>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>📝 生成された提案文</div>
+      <div class="ai-box" id="p-out">ボタンを押すとAIが提案文を自動生成し、病院の記録に保存されます。</div>
+      <button class="copybtn" onclick="copyText('p-out')">📋 コピーする</button>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="content page" id="pg-report">
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>作業報告書 自動生成</div>
+      <div class="fl">
+        <span class="flbl">病院を選択</span>
+        <select id="r-hosp-select"></select>
+      </div>
+      <div class="fl"><span class="flbl">作業内容</span>
+        <div class="tags" id="r-tags">
+          <button class="tag on" onclick="toggleTag(this)">定期点検</button>
+          <button class="tag" onclick="toggleTag(this)">部品交換</button>
+          <button class="tag" onclick="toggleTag(this)">調整・修理</button>
+          <button class="tag" onclick="toggleTag(this)">清掃</button>
+        </div>
+      </div>
+      <div class="fl"><span class="flbl">点検台数</span><input type="number" id="r-beds" placeholder="例：20"></div>
+      <div class="fl"><span class="flbl">作業詳細・気づき</span><textarea id="r-detail" placeholder="例：2病棟の高さ調整機能を点検。3台で油圧の動きが遅く…"></textarea></div>
+      <div class="fl"><span class="flbl">次回推奨対応</span><textarea id="r-next" placeholder="例：3ヶ月以内に油圧パーツ交換を推奨。" style="min-height:60px"></textarea></div>
+    </div>
+    <button class="btn btn-gold" onclick="generateReport()">📄 報告書を自動生成して保存（+20 XP）</button>
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>📋 生成された報告書</div>
+      <div class="rep-box" id="r-out">ボタンを押すと報告書の文章を自動生成し、病院の記録に保存されます。</div>
+      <button class="copybtn" onclick="copyText('r-out')">📋 コピーする</button>
+    </div>
+  </div>
+
+  <!-- HOSPITALS LIST -->
+  <div class="content page" id="pg-hospitals">
+    <div class="slbl2">顧客一覧</div>
+    <div style="position:relative;margin-bottom:12px">
+      <input type="text" id="h-search" placeholder="🔍 病院名で検索…" oninput="searchHospitals()" style="background:#fff;border-color:var(--border)">
+    </div>
+    <div id="hlist"></div>
+    <button class="btn btn-blue" onclick="showAddHospital()" style="margin-top:4px">＋ 新規病院を追加（+10 XP）</button>
+    <div class="card" style="margin-top:4px">
+      <div class="ct"><span class="ctb"></span>⚙️ データ管理</div>
+      <p style="font-size:12px;color:var(--gray);margin-bottom:12px;line-height:1.6">データはこのスマホのChromeに自動保存されます。</p>
+      <button class="btn btn-red" onclick="clearData()">🗑️ 全データをリセット</button>
+    </div>
+  </div>
+
+  <!-- HOSPITAL DETAIL -->
+  <div class="content page" id="pg-detail">
+    <div class="detail-header" id="detail-header">
+      <button class="back-btn" onclick="goBack()">← 戻る</button>
+      <div style="margin-top:8px">
+        <div class="detail-name" id="detail-name"></div>
+        <div class="detail-meta" id="detail-meta"></div>
+      </div>
+    </div>
+    <div class="tab-row">
+      <button class="dtab on" id="dtab-visit" onclick="showDetailTab('visit')">📋 訪問履歴</button>
+      <button class="dtab" id="dtab-proposal" onclick="showDetailTab('proposal')">💡 提案</button>
+      <button class="dtab" id="dtab-report" onclick="showDetailTab('report')">📄 報告書</button>
+      <button class="dtab" id="dtab-info" onclick="showDetailTab('info')">ℹ️ 基本情報</button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+
+  <!-- ADD HOSPITAL -->
+  <div class="content page" id="pg-add-hospital">
+    <div class="card">
+      <div class="ct"><span class="ctb"></span>新規病院を追加</div>
+      <div class="fl"><span class="flbl">病院名（仮名OK）</span><input type="text" id="n-name" placeholder="例：A病院、〇〇クリニック"></div>
+      <div class="fl"><span class="flbl">担当部署・担当者</span><input type="text" id="n-contact" placeholder="例：看護部 田中部長"></div>
+      <div class="fl"><span class="flbl">ベッド台数</span><input type="number" id="n-beds" placeholder="例：80"></div>
+      <div class="fl"><span class="flbl">住所・エリア</span><input type="text" id="n-area" placeholder="例：大阪市北区"></div>
+      <div class="fl"><span class="flbl">メモ</span><textarea id="n-memo" placeholder="例：毎月第2火曜に訪問。" style="min-height:60px"></textarea></div>
+    </div>
+    <button class="btn btn-blue" onclick="addHospital()">＋ 病院を登録</button>
+    <button class="btn btn-outline" onclick="goBack()">キャンセル</button>
+  </div>
+
+  <div class="bnav">
+    <button class="ni on" onclick="showPage('home',this)"><span class="ni-icon">🏠</span><span class="ni-lbl">ホーム</span><div class="ni-line"></div></button>
+    <button class="ni" onclick="showPage('visit',this)"><span class="ni-icon">📋</span><span class="ni-lbl">訪問記録</span><div class="ni-line"></div></button>
+    <button class="ni" onclick="showPage('propose',this)"><span class="ni-icon">💡</span><span class="ni-lbl">AI提案</span><div class="ni-line"></div></button>
+    <button class="ni" onclick="showPage('report',this)"><span class="ni-icon">📄</span><span class="ni-lbl">報告書</span><div class="ni-line"></div></button>
+    <button class="ni" onclick="showPage('hospitals',this)"><span class="ni-icon">🏨</span><span class="ni-lbl">顧客管理</span><div class="ni-line"></div></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="xp-popup" id="xp-popup"></div>
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-box">
+    <div style="font-size:56px;margin-bottom:12px" id="lu-emoji">🎉</div>
+    <div style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:6px" id="lu-title">レベルアップ！</div>
+    <div style="font-size:14px;color:var(--gray);margin-bottom:20px" id="lu-sub"></div>
+    <button style="background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;border:none;border-radius:12px;padding:13px 32px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit" onclick="closeLevelup()">やったー！</button>
+  </div>
+</div>
+
+<script>
+// ===== DATE =====
+const now = new Date();
+const days=['日','月','火','水','木','金','土'];
+document.getElementById('hdate').innerHTML=`${now.getMonth()+1}月${now.getDate()}日<br>${days[now.getDay()]}曜日`;
+const todayStr = now.toISOString().slice(0,10);
+
+// ===== LEVELS & BADGES =====
+const LEVELS=[
+  {lv:1,name:'見習いエンジニア',emoji:'🔧',xp:0},
+  {lv:2,name:'ベッド職人',emoji:'🛏️',xp:100},
+  {lv:3,name:'信頼の技術者',emoji:'⭐',xp:250},
+  {lv:4,name:'病院のパートナー',emoji:'🤝',xp:500},
+  {lv:5,name:'メンテマスター',emoji:'🏆',xp:900},
+  {lv:6,name:'伝説のエンジニア',emoji:'👑',xp:1500},
+];
+const BADGES=[
+  {id:'first_visit',icon:'🏥',name:'初訪問',cond:s=>s.visitCount>=1},
+  {id:'visit_5',icon:'📋',name:'5回訪問',cond:s=>s.visitCount>=5},
+  {id:'visit_20',icon:'🚀',name:'20回訪問',cond:s=>s.visitCount>=20},
+  {id:'proposal_3',icon:'💡',name:'提案名人',cond:s=>s.proposalCount>=3},
+  {id:'streak_3',icon:'🔥',name:'3日連続',cond:s=>s.streak>=3},
+  {id:'streak_7',icon:'⚡',name:'1週間連続',cond:s=>s.streak>=7},
+  {id:'hospital_5',icon:'🏨',name:'5病院登録',cond:s=>s.hospitals.length>=5},
+  {id:'report_5',icon:'📄',name:'報告書5枚',cond:s=>s.reportCount>=5},
+];
+const TIPS=[
+  '🤝 前回の担当者の名前を呼ぶだけで信頼感が変わります。訪問前に確認を！',
+  '👂 「最近困っていることはありますか？」の一言でニーズを引き出せます。',
+  '🔧 修理だけでなく「予防」の視点で提案すると専門家らしさが伝わります。',
+  '📝 ヒアリングメモは訪問直後に書くと記憶が新鮮で精度が上がります。',
+  '💡 提案は相手のコトバを使って話すと「わかってくれている」と感じてもらえます。',
+  '📅 次回訪問日を帰り際に決めておくと、関係が途切れません。',
+];
+
+// ===== STATE =====
+const LS='medvisit_v4';
+function loadState(){try{const r=localStorage.getItem(LS);return r?JSON.parse(r):null;}catch{return null;}}
+function saveState(){try{localStorage.setItem(LS,JSON.stringify(state));}catch{}}
+const DEFAULT={xp:0,visitCount:0,proposalCount:0,reportCount:0,streak:0,lastVisitDate:null,unlockedBadges:[],checks:[false,false,false,false,false,false],
+  // hospitals: [{id, name, contact, beds, area, memo, visits:[], proposals:[], reports:[]}]
+  hospitals:[]
+};
+let state=Object.assign({},DEFAULT,loadState()||{});
+// ensure all hospitals have arrays
+state.hospitals.forEach(h=>{
+  if(!h.visits)h.visits=[];
+  if(!h.proposals)h.proposals=[];
+  if(!h.reports)h.reports=[];
+  if(!h.id)h.id=Date.now()+Math.random();
+});
+
+let currentHospitalId=null;
+let currentDetailTab='visit';
+let prevPage='hospitals';
+
+// ===== UTILS =====
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function fmt(dateStr){if(!dateStr)return '';const d=new Date(dateStr);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;}
+function getHospital(id){return state.hospitals.find(h=>h.id===id);}
+const PAL=['#1A4D8F','#00C9A7','#F5A623','#9B59B6','#E74C3C'];
+function palColor(i){return PAL[i%PAL.length];}
+
+// ===== TOAST =====
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ===== XP =====
+function getCurLv(){let l=LEVELS[0];for(const x of LEVELS){if(state.xp>=x.xp)l=x;}return l;}
+function getNextLv(){const c=getCurLv();return LEVELS.find(l=>l.lv===c.lv+1)||null;}
+function addXP(n){
+  const prev=getCurLv();state.xp+=n;saveState();
+  const cur=getCurLv();
+  const el=document.getElementById('xp-popup');el.textContent=`+${n} XP`;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2000);
+  if(cur.lv>prev.lv)setTimeout(()=>showLevelup(cur),800);
+  updateGameUI();checkBadges();
+}
+function showLevelup(lv){
+  document.getElementById('lu-emoji').textContent=lv.emoji;
+  document.getElementById('lu-title').textContent=`レベル${lv.lv}達成！`;
+  document.getElementById('lu-sub').textContent=`「${lv.name}」になりました！`;
+  document.getElementById('levelup-overlay').classList.add('show');
+}
+function closeLevelup(){document.getElementById('levelup-overlay').classList.remove('show');}
+function updateGameUI(){
+  const cur=getCurLv();const nxt=getNextLv();
+  document.getElementById('level-badge').textContent=`${cur.emoji} Lv.${cur.lv} ${cur.name}`;
+  document.getElementById('xp-val').textContent=state.xp;
+  document.getElementById('xp-next').textContent=nxt?nxt.xp:'MAX';
+  document.getElementById('visit-count').textContent=state.visitCount;
+  const pct=nxt?Math.min(100,((state.xp-cur.xp)/(nxt.xp-cur.xp))*100):100;
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('streak-num').textContent=state.streak;
+  document.getElementById('streak-lbl').textContent=
+    state.streak>=7?`${state.streak}日連続！伝説級の継続力🔥`:
+    state.streak>=3?`${state.streak}日連続！この調子で！🔥`:
+    state.streak>=1?`${state.streak}日連続中！継続は力なり`:
+    '今日も記録を保存しよう！';
+}
+
+// ===== BADGES =====
+function checkBadges(){
+  let newb=false;
+  for(const b of BADGES){
+    if(!state.unlockedBadges.includes(b.id)&&b.cond(state)){
+      state.unlockedBadges.push(b.id);newb=true;
+      setTimeout(()=>toast(`🏅 バッジ獲得：${b.name}！`),1200);
+    }
+  }
+  if(newb)saveState();
+  renderBadges();
+}
+function renderBadges(){
+  document.getElementById('badges-row').innerHTML=BADGES.map(b=>{
+    const ok=state.unlockedBadges.includes(b.id);
+    return `<div class="badge-item ${ok?'':'locked'}"><span class="badge-icon">${b.icon}</span><div class="badge-name">${b.name}</div></div>`;
+  }).join('');
+}
+
+// ===== CHECKLIST =====
+const CHECKS=['前回の訪問メモを確認した','担当者の名前を確認した','必要な工具・部品を準備した','お客様のニーズを思い出した','提案内容を準備した','名刺・資料を持った'];
+function renderChecklist(){
+  const done=state.checks.filter(Boolean).length;
+  document.getElementById('prog-lbl').textContent=`チェック ${done} / ${CHECKS.length} 完了`;
+  document.getElementById('prog-bar').style.width=`${(done/CHECKS.length)*100}%`;
+  document.getElementById('checklist').innerHTML=CHECKS.map((c,i)=>`
+    <div class="crow" onclick="toggleCheck(${i})">
+      <div class="chk ${state.checks[i]?'on':''}">${state.checks[i]?'✓':''}</div>
+      <div class="clbl ${state.checks[i]?'done':''}">${c}</div>
+    </div>`).join('');
+}
+function toggleCheck(i){state.checks[i]=!state.checks[i];saveState();renderChecklist();}
+
+// ===== NAV =====
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(el)el.classList.add('on');
+  if(id==='visit'||id==='propose'||id==='report')refreshHospitalSelects();
+  if(id==='hospitals')renderHospitals();
+}
+function goBack(){showPage(prevPage,document.querySelector(`.ni[onclick*="${prevPage}"]`));}
+function showAddHospital(){prevPage='hospitals';showPage('add-hospital',null);}
+
+// ===== HOSPITAL SELECTS =====
+function refreshHospitalSelects(){
+  const opts=state.hospitals.length===0
+    ?'<option value="">まず顧客管理から病院を登録してください</option>'
+    :state.hospitals.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+  ['v-hosp-select','p-hosp-select','r-hosp-select'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.innerHTML=opts;
+  });
+}
+
+// ===== TAGS =====
+function toggleTag(el){el.classList.toggle('on');}
+function toggleMood(el){el.closest('.tags').querySelectorAll('.tag').forEach(t=>t.classList.remove('on'));el.classList.add('on');}
+function getSelectedTags(id){return[...document.querySelectorAll(`#${id} .tag.on`)].map(t=>t.textContent).join('、');}
+
+// ===== SAVE VISIT =====
+function saveVisit(){
+  const hid=document.getElementById('v-hosp-select').value;
+  if(!hid){toast('⚠️ 病院を選択してください');return;}
+  const h=getHospital(hid);if(!h)return;
+  const vdate=document.getElementById('v-date').value||todayStr;
+  const record={
+    id:uid(),date:vdate,
+    purpose:getSelectedTags('v-purpose'),
+    mood:getSelectedTags('v-mood'),
+    needs:document.getElementById('v-needs').value,
+    field:document.getElementById('v-field').value,
+    hint:document.getElementById('v-hint').value,
+  };
+  h.visits.unshift(record);
+  state.visitCount++;
+  // streak
+  const today=new Date().toDateString();
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(state.lastVisitDate===yesterday)state.streak++;
+  else if(state.lastVisitDate!==today)state.streak=1;
+  state.lastVisitDate=today;
+  saveState();
+  addXP(30);
+  // clear form
+  document.getElementById('v-needs').value='';
+  document.getElementById('v-field').value='';
+  document.getElementById('v-hint').value='';
+  toast(`✅ ${h.name}の訪問記録を保存！ +30XP`);
+}
+
+// ===== CLAUDE API =====
+async function callClaude(prompt){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  });
+  const d=await res.json();
+  return d.content?.map(c=>c.text||'').join('')||'生成できませんでした。';
+}
+
+// ===== GENERATE PROPOSAL =====
+async function generateProposal(){
+  const hid=document.getElementById('p-hosp-select').value;
+  if(!hid){toast('⚠️ 病院を選択してください');return;}
+  const h=getHospital(hid);if(!h)return;
+  const beds=document.getElementById('p-beds').value||`${h.beds||'多数'}台`;
+  const needs=document.getElementById('p-needs').value||'未記入';
+  const tags=getSelectedTags('p-tags')||'定期メンテナンス契約';
+  const out=document.getElementById('p-out');
+  out.innerHTML='<div class="ldg">✨ AI生成中... <div class="dots"><span></span><span></span><span></span></div></div>';
+  try{
+    const text=await callClaude(
+      `あなたは医療用ベッドのメンテナンス会社の優秀な営業担当者です。\n以下の情報をもとに、病院の担当者に見せる提案文を日本語で作成してください。\n提案文は丁寧で信頼感があり、お客様のニーズに寄り添った内容にしてください。\n文章は300〜400文字程度で、箇条書きは使わず自然な文章で書いてください。\n\n【病院名】${h.name}\n【担当者】${h.contact||'未登録'}\n【ベッド状況】${beds}\n【お客様のニーズ・課題】${needs}\n【提案内容】${tags}`
+    );
+    out.textContent=text;
+    h.proposals.unshift({id:uid(),date:todayStr,content:text,tags});
+    state.proposalCount++;saveState();
+    addXP(20);
+    document.getElementById('p-beds').value='';
+    document.getElementById('p-needs').value='';
+    toast(`✅ ${h.name}に提案を保存！ +20XP`);
+  }catch(e){out.textContent='通信エラーが発生しました。ネット接続を確認してください。';}
+}
+
+// ===== GENERATE REPORT =====
+async function generateReport(){
+  const hid=document.getElementById('r-hosp-select').value;
+  if(!hid){toast('⚠️ 病院を選択してください');return;}
+  const h=getHospital(hid);if(!h)return;
+  const beds=document.getElementById('r-beds').value||'不明';
+  const detail=document.getElementById('r-detail').value||'未記入';
+  const next=document.getElementById('r-next').value||'特になし';
+  const tags=getSelectedTags('r-tags')||'定期点検';
+  const ds=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  const out=document.getElementById('r-out');
+  out.innerHTML='<div class="ldg">📄 生成中... <div class="dots"><span></span><span></span><span></span></div></div>';
+  try{
+    const text=await callClaude(
+      `あなたは医療用ベッドのメンテナンス担当者です。\n以下の情報をもとに、作業報告書の本文（150〜250文字）を作成してください。\nです・ます調で、簡潔かつ丁寧に書いてください。箇条書きは使わないでください。\n\n【日付】${ds}\n【病院名】${h.name}\n【作業内容】${tags}\n【点検台数】${beds}台\n【作業詳細】${detail}\n【次回推奨】${next}`
+    );
+    const full=`作 業 報 告 書\n\n日付：${ds}\n施設名：${h.name}\n担当者：${h.contact||''}\n作業内容：${tags}\n点検台数：${beds}台\n\n【報告内容】\n${text}`;
+    out.textContent=full;
+    h.reports.unshift({id:uid(),date:todayStr,content:full,tags,beds});
+    state.reportCount++;saveState();
+    addXP(20);
+    document.getElementById('r-beds').value='';
+    document.getElementById('r-detail').value='';
+    document.getElementById('r-next').value='';
+    toast(`✅ ${h.name}に報告書を保存！ +20XP`);
+  }catch(e){out.textContent='通信エラーが発生しました。ネット接続を確認してください。';}
+}
+
+// ===== COPY =====
+function copyText(id){
+  const txt=document.getElementById(id).innerText;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>toast('📋 コピーしました！'));}
+  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 コピーしました！');}
+}
+
+// ===== HOSPITAL LIST =====
+function renderHospitals(list){
+  const targets=list!==undefined?list:state.hospitals;
+  const el=document.getElementById('hlist');
+  if(state.hospitals.length===0){
+    el.innerHTML='<div class="empty-msg">まだ病院が登録されていません<br><small>下のボタンから追加してください</small></div>';return;
+  }
+  if(targets.length===0){
+    el.innerHTML=`<div class="empty-msg">「${document.getElementById('h-search').value}」に一致する病院が見つかりません</div>`;return;
+  }
+  el.innerHTML=targets.map(h=>{
+    const i=state.hospitals.indexOf(h);
+    const c=palColor(i);
+    return `<div class="hi" style="border-left:4px solid ${c}" onclick="viewHospital('${h.id}')">
+      <div class="hav" style="background:linear-gradient(135deg,${c},${c}99)">🏥</div>
+      <div style="flex:1;min-width:0">
+        <div class="hn">${h.name}</div>
+        <div class="hm">${h.contact||'担当者未登録'}</div>
+        <div class="hm" style="margin-top:2px">訪問 ${h.visits.length}回 ／ 提案 ${h.proposals.length}件 ／ 報告書 ${h.reports.length}枚</div>
+      </div>
+      <div class="hbdg">${h.beds||'?'}台</div>
+    </div>`;
+  }).join('');
+}
+function searchHospitals(){
+  const q=document.getElementById('h-search').value.trim().toLowerCase();
+  if(!q){renderHospitals();return;}
+  renderHospitals(state.hospitals.filter(h=>h.name.toLowerCase().includes(q)));
+}
+
+// ===== HOSPITAL DETAIL =====
+function viewHospital(id){
+  currentHospitalId=id;
+  currentDetailTab='visit';
+  prevPage='hospitals';
+  const h=getHospital(id);if(!h)return;
+  const i=state.hospitals.indexOf(h);
+  document.getElementById('detail-name').textContent=h.name;
+  document.getElementById('detail-meta').textContent=`${h.contact||'担当者未登録'} ／ ${h.beds||'?'}台 ／ ${h.area||''}`;
+  document.getElementById('detail-header').style.background=`linear-gradient(135deg,${palColor(i)},${palColor(i)}CC)`;
+  showDetailTab('visit');
+  showPage('detail',null);
+}
+function showDetailTab(tab){
+  currentDetailTab=tab;
+  ['visit','proposal','report','info'].forEach(t=>{
+    document.getElementById(`dtab-${t}`).classList.toggle('on',t===tab);
+  });
+  const h=getHospital(currentHospitalId);if(!h)return;
+  const body=document.getElementById('detail-body');
+  if(tab==='visit'){
+    if(h.visits.length===0){body.innerHTML='<div class="empty-msg">訪問記録がありません</div>';return;}
+    body.innerHTML=h.visits.map(v=>`
+      <div class="visit-item">
+        <div class="visit-date">📅 ${fmt(v.date)}</div>
+        <span class="visit-purpose">${v.purpose||'目的未記入'}</span>
+        <span class="visit-mood">${v.mood||''}</span>
+        ${v.needs?`<div class="visit-label">お客様の声</div><div class="visit-body">${v.needs}</div>`:''}
+        ${v.field?`<div class="visit-label">現場の気づき</div><div class="visit-body">${v.field}</div>`:''}
+        ${v.hint?`<div class="visit-label">次回ヒント</div><div class="visit-body">${v.hint}</div>`:''}
+      </div>`).join('');
+  }else if(tab==='proposal'){
+    if(h.proposals.length===0){body.innerHTML='<div class="empty-msg">提案がありません<br><small>AI提案タブから生成できます</small></div>';return;}
+    body.innerHTML=h.proposals.map(p=>`
+      <div class="proposal-item">
+        <div class="proposal-date">💡 ${fmt(p.date)} ／ ${p.tags||''}</div>
+        <div class="proposal-body">${p.content}</div>
+        <button class="copybtn" style="margin-top:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(\`${p.content.replace(/`/g,"'")}\`).then(()=>toast('📋 コピーしました！'))">📋 コピー</button>
+      </div>`).join('');
+  }else if(tab==='report'){
+    if(h.reports.length===0){body.innerHTML='<div class="empty-msg">報告書がありません<br><small>報告書タブから生成できます</small></div>';return;}
+    body.innerHTML=h.reports.map(r=>`
+      <div class="visit-item" style="border-left-color:var(--gold)">
+        <div class="visit-date" style="color:var(--gold)">📄 ${fmt(r.date)} ／ ${r.tags||''} ${r.beds?`／ ${r.beds}台`:''}</div>
+        <div class="visit-body" style="white-space:pre-wrap">${r.content}</div>
+        <button class="copybtn" style="margin-top:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(\`${r.content.replace(/`/g,"'")}\`).then(()=>toast('📋 コピーしました！'))">📋 コピー</button>
+      </div>`).join('');
+  }else if(tab==='info'){
+    body.innerHTML=`
+      <div class="card">
+        <div class="ct"><span class="ctb"></span>基本情報</div>
+        <div class="fl"><span class="flbl">病院名</span><input type="text" id="edit-name" value="${h.name||''}"></div>
+        <div class="fl"><span class="flbl">担当部署・担当者</span><input type="text" id="edit-contact" value="${h.contact||''}"></div>
+        <div class="fl"><span class="flbl">ベッド台数</span><input type="number" id="edit-beds" value="${h.beds||''}"></div>
+        <div class="fl"><span class="flbl">住所・エリア</span><input type="text" id="edit-area" value="${h.area||''}"></div>
+        <div class="fl"><span class="flbl">メモ</span><textarea id="edit-memo" style="min-height:60px">${h.memo||''}</textarea></div>
+        <button class="btn btn-blue" onclick="saveHospitalEdit()">💾 保存する</button>
+        <button class="btn btn-red" onclick="deleteHospital()">🗑️ この病院を削除</button>
+      </div>`;
+  }
+}
+function saveHospitalEdit(){
+  const h=getHospital(currentHospitalId);if(!h)return;
+  h.name=document.getElementById('edit-name').value.trim()||h.name;
+  h.contact=document.getElementById('edit-contact').value;
+  h.beds=parseInt(document.getElementById('edit-beds').value)||0;
+  h.area=document.getElementById('edit-area').value;
+  h.memo=document.getElementById('edit-memo').value;
+  saveState();
+  document.getElementById('detail-name').textContent=h.name;
+  document.getElementById('detail-meta').textContent=`${h.contact||'担当者未登録'} ／ ${h.beds||'?'}台 ／ ${h.area||''}`;
+  toast('✅ 基本情報を保存しました');
+}
+function deleteHospital(){
+  const h=getHospital(currentHospitalId);if(!h)return;
+  if(confirm(`「${h.name}」を削除します。訪問記録・提案・報告書もすべて削除されます。よろしいですか？`)){
+    state.hospitals=state.hospitals.filter(x=>x.id!==currentHospitalId);
+    saveState();renderHospitals();
+    showPage('hospitals',document.querySelector('.ni[onclick*="hospitals"]'));
+    toast('🗑️ 削除しました');
+  }
+}
+
+// ===== ADD HOSPITAL =====
+function addHospital(){
+  const name=document.getElementById('n-name').value.trim();
+  if(!name){toast('⚠️ 病院名を入力してください');return;}
+  state.hospitals.push({
+    id:uid(),name,
+    contact:document.getElementById('n-contact').value||'',
+    beds:parseInt(document.getElementById('n-beds').value)||0,
+    area:document.getElementById('n-area').value||'',
+    memo:document.getElementById('n-memo').value||'',
+    visits:[],proposals:[],reports:[],
+  });
+  saveState();addXP(10);checkBadges();
+  ['n-name','n-contact','n-beds','n-area','n-memo'].forEach(id=>{document.getElementById(id).value='';});
+  renderHospitals();
+  showPage('hospitals',document.querySelector('.ni[onclick*="hospitals"]'));
+  toast(`✅ ${name}を登録しました！ +10XP`);
+}
+
+// ===== DATA RESET =====
+function clearData(){
+  if(confirm('⚠️ 全データをリセットします。この操作は元に戻せません。よろしいですか？')){
+    localStorage.removeItem(LS);state=Object.assign({},DEFAULT);saveState();
+    renderChecklist();renderHospitals();updateGameUI();renderBadges();
+    toast('🗑️ データをリセットしました');
+  }
+}
+
+// ===== INIT =====
+document.getElementById('v-date').value=todayStr;
+document.getElementById('daily-tip').textContent=TIPS[new Date().getDay()%TIPS.length];
+renderChecklist();renderHospitals();updateGameUI();renderBadges();refreshHospitalSelects();
+</script>
+</body>
+</html>
